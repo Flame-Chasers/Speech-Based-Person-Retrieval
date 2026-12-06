@@ -27,7 +27,7 @@ This is the official PyTorch implementation of the paper [[Speech-based Person R
 
 ## Setup
 
-Our experiments were run on NVIDIA A40 GPUs (ISA training: 8 GPUs, LSSA training: 2 GPUs, feature extraction and evaluation: 1 GPU). Python 3.10 is recommended.
+Our experiments were run on NVIDIA A40 GPUs (ISA training: 8 GPUs, LSSA training: 2 GPUs). Python 3.10 is recommended.
 
 ```bash
 git clone https://github.com/Flame-Chasers/Speech-Based-Person-Retrieval.git

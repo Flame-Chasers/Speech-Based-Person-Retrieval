@@ -1,0 +1,62 @@
+# Pro-SPA configuration. Set the four paths below, then run the scripts in shell/.
+
+paths:
+  dataset_root: /path/to/dataset_root        # contains CUHK-PEDES/imgs and Speech-PEDES/
+  base_model: checkpoints/WAVE-7B            # https://huggingface.co/tsinghua-ee/WAVE-7B
+  isa_checkpoint: checkpoints/isa            # released ISA adapter, or output/isa/checkpoint-XXXX
+  lssa_checkpoint: checkpoints/lssa.safetensors  # released LSSA weights, or output/lssa/epoch_XX.pt
+  feature_dir: output/features               # written by extract_features.py
+  output_dir: output
+
+# Stage 1: Identity-aware Speech Adaptation (train_isa.py)
+isa:
+  lora_rank: 128
+  lora_alpha: 256
+  lora_dropout: 0.05
+  temperature: 0.01                  # contrastive temperature
+  attn_implementation: flash_attention_2
+  per_device_train_batch_size: 4     # x 8 GPUs = 32 pairs per contrastive batch
+  gradient_accumulation_steps: 2
+  num_train_epochs: 5                # the released checkpoint is the end of epoch 4
+  learning_rate: 2.0e-5
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  seed: 2025
+  num_workers: 4
+  save_total_limit: 5
+  logging_steps: 10
+  report_to: [tensorboard]
+
+# Frozen ISA features for LSSA (extract_features.py)
+features:
+  steps: [global, speech, image, candidates]
+  global_batch_size: 2
+  image_batch_size: 2
+  image_size: 224                    # images are resized to 224x224 for the 64 LSSA image tokens
+  speech_tokens: 32
+  image_tokens: 64
+  num_workers: 2
+
+# Stage 2: Local Speech-Segment Alignment (train_lssa.py)
+lssa:
+  hidden_dim: 512
+  num_heads: 8
+  dropout: 0.1
+  temperature: 0.07
+  hard_negatives: 128                # K_h
+  batch_size: 64                     # per GPU, x 2 GPUs = 128 in-batch gallery images
+  epochs: 10                         # the released checkpoint is epoch 8
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  max_grad_norm: 1.0
+  pair_batch_size: 512
+  num_workers: 0
+  seed: 2025
+
+# Inference: ISA -> LSSA on the ISA Top-K -> DGSC (evaluate.py)
+eval:
+  top_k: 150
+  beta: 1.0
+  pair_batch_size: 512

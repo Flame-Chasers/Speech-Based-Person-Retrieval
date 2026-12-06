@@ -1,0 +1,14 @@
+torch==2.6.0
+torchaudio==2.6.0
+torchvision==0.21.0
+transformers==4.51.3
+peft==0.15.2
+accelerate==1.7.0
+liger-kernel==0.5.10
+safetensors>=0.4.3
+soundfile==0.13.1
+numpy==1.26.4
+pillow
+pyyaml
+tensorboard
+huggingface_hub

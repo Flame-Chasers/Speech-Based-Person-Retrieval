@@ -58,8 +58,8 @@ dataset_root/
 ├── CUHK-PEDES/
 │   └── imgs/
 └── Speech-PEDES/
-    ├── train.json          # 68,126 queries, 34,054 images, 11,003 IDs
-    ├── test.json           #  6,156 queries,  3,074 images,  1,000 IDs
+    ├── train.json          
+    ├── test.json           
     └── audio/
         ├── train/          
         └── test/

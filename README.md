@@ -3,8 +3,8 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2611.35952"><b>Paper</b></a> ·
   <a href="https://github.com/Flame-Chasers/Speech-Based-Person-Retrieval"><b>Code</b></a> ·
-  <b>Speech-PEDES Dataset</b> (coming soon) ·
-  <b>Checkpoints</b> (coming soon)
+  <a href="https://huggingface.co/datasets/YangLi20041203/Speech-PEDES"><b>Speech-PEDES Dataset</b></a> ·
+  <a href="https://huggingface.co/YangLi20041203/Pro-SPA"><b>Checkpoints</b></a>
 </p>
 
 This is the official implementation of the paper [[Speech-based Person Retrieval](https://arxiv.org/abs/2611.35952)].
@@ -22,6 +22,7 @@ This is the official implementation of the paper [[Speech-based Person Retrieval
 
 ## Updates
 
+- **[2026-12-14]** Speech-PEDES audio files and Pro-SPA checkpoints released on Hugging Face ([dataset](https://huggingface.co/datasets/YangLi20041203/Speech-PEDES), [checkpoints](https://huggingface.co/YangLi20041203/Pro-SPA)).
 - **[2026-12-06]** Code and Speech-PEDES released. Audio files and checkpoints coming soon on Hugging Face.
 - **[2026-11-26]** Paper released on [arXiv](https://arxiv.org/abs/2611.35952).
 
@@ -46,12 +47,26 @@ Download the WAVE-7B backbone:
 hf download tsinghua-ee/WAVE-7B --local-dir checkpoints/WAVE-7B
 ```
 
-Our checkpoints (coming soon on Hugging Face) go to `checkpoints/`: `checkpoints/isa/` is the ISA adapter (LoRA + global head on WAVE-7B) and `checkpoints/lssa.safetensors` holds the LSSA weights.
+Download our checkpoints from [Hugging Face](https://huggingface.co/YangLi20041203/Pro-SPA) to `checkpoints/`: `checkpoints/isa/` is the ISA adapter (LoRA + global head on WAVE-7B) and `checkpoints/lssa.safetensors` holds the LSSA weights.
+
+```bash
+hf download YangLi20041203/Pro-SPA --local-dir checkpoints
+```
 
 ## Dataset Preparation
 
 1. **CUHK-PEDES images.** Request [CUHK-PEDES](https://github.com/ShuangLI59/Person-Search-with-Natural-Language-Description). Please request CUHK-PEDES from its authors and place `imgs/` under `dataset_root/CUHK-PEDES/`.
-2. **Speech-PEDES.** Copy `train.json` and `test.json` to `dataset_root/Speech-PEDES/`, and extract the upcoming Hugging Face audio archives into `audio/`.
+2. **Speech-PEDES.** Download the audio archives (~41 GB) from [Hugging Face](https://huggingface.co/datasets/YangLi20041203/Speech-PEDES) and extract them into `dataset_root/` (members are prefixed with `Speech-PEDES/audio/`). `train.json` and `test.json` are also in [`annotations/`](annotations/) of this repository.
+
+```bash
+hf download YangLi20041203/Speech-PEDES --repo-type dataset --local-dir Speech-PEDES-hf
+(cd Speech-PEDES-hf && sha256sum -c SHA256SUMS)   # optional integrity check
+mkdir -p dataset_root
+for f in Speech-PEDES-hf/*.tar; do tar -xf "$f" -C dataset_root; done
+cp Speech-PEDES-hf/*.json dataset_root/Speech-PEDES/
+```
+
+The final layout:
 
 ```
 dataset_root/
